@@ -1,0 +1,11 @@
+# Simulator and viewer: private lab-core builds, served from the MGI cluster (Poly network).
+# Direct URLs on purpose: PyPI hosts unrelated, incompatible packages with the same names.
+multimodalsim @ https://tuteur.mgi.polymtl.ca/mth6602/multimodalsim-0.0.2-py3-none-any.whl
+multimodalsim-viewer @ https://tuteur.mgi.polymtl.ca/mth6602/multimodalsim_viewer-0.0.1-py3-none-any.whl
+gurobipy
+scipy
+matplotlib
+seaborn
+tabulate
+shapely
+torch
