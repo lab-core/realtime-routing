@@ -7,20 +7,20 @@
     "scenario_mip_gap": 0.05
   },
   "consensus": {
-    "# Rejected customers": 20,
-    "# Served customers": 80,
-    "% of Service": 80.0,
     "Algorithm": "Consensus",
-    "Average profit ($)": 7.91,
-    "Average revenue ($)": 8.77,
-    "Avg. wait time (s)": 130.54,
-    "Empty travel time (min)": 118.37,
     "Objective type": "total_profit",
-    "Objective value": 632.95,
-    "Total cost($)": 68.72,
-    "Total profit": 632.95,
-    "Total revenue": 701.67,
-    "Total wait time (s)": 13054.0
+    "Objective value": 643.21,
+    "# Served customers": 82,
+    "# Rejected customers": 18,
+    "Average profit ($)": 7.84,
+    "Total profit": 643.21,
+    "Average revenue ($)": 8.71,
+    "Total revenue": 713.91,
+    "Total cost($)": 70.7,
+    "Total wait time (s)": 13276.0,
+    "Avg. wait time (s)": 132.76,
+    "Empty travel time (min)": 125.7,
+    "% of Service": 82.0
   },
   "greedy": {
     "# Rejected customers": 20,

@@ -38,6 +38,7 @@ class Algorithm(Enum):
         - GREEDY : greedy approach to assign arrival requests to vehicles
         - RANDOM : random algorithm to assign arrival requests to vehicles
         - RANKING : ranking method to assign arrival requests to vehicles
+        - AI_RANKING : an AI-generated implementation of RANKING, to review (TP3)
         - CONSENSUS : consensus online stochastic algorithm to assign arrival requests to vehicles
         - RE_OPTIMIZE: Algorithm to re-optimize the solution based on destroy and repair
         - DQN : learned Q-value based global-pair selection (see solvers/dqn_solver.py)
@@ -47,6 +48,7 @@ class Algorithm(Enum):
     GREEDY = "Greedy"
     RANDOM = "Random"
     RANKING = "Ranking"
+    AI_RANKING = "AI Ranking"
     CONSENSUS = "Consensus"
     RE_OPTIMIZE = "Re_Optimize"
     DQN = "DQN"
@@ -56,9 +58,13 @@ class ConsensusParams(Enum):
     """ The type of consensus algorithm:
         - QUALITATIVE : A counter is incremented for the best request to assign at each scenario.
         - QUANTITATIVE : The best request to assign is credited by the optimal solution value, rather than merely incrementing a counter.
+        - REGRET : Each candidate decision is scored in every scenario by the
+                   scenario's optimal value minus the (approximate) regret of making
+                   that decision instead (Bent & Van Hentenryck, 2004).
     """
     QUALITATIVE = "Qualitative"
     QUANTITATIVE = "Quantitative"
+    REGRET = "Regret"
 
 
 class DestroyMethod(Enum):

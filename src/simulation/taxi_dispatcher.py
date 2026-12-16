@@ -1,5 +1,6 @@
 import logging
 import math
+import time
 import sys
 from dataclasses import dataclass
 from pathlib import Path
@@ -19,6 +20,17 @@ logger = logging.getLogger(__name__)
 # Relative optimality gap for the exact offline MIP path (Algorithm.MIP_SOLVER). Named rather
 # than inlined so the reference fixture can record the gap it was generated under.
 OFFLINE_MIP_GAP = 0.01
+
+# Real-time budget of the policy, in wall-clock seconds (time.perf_counter). Each
+# decision (one call to the solver's solve()) may take at most DECISION_MAX_BUDGET_S.
+# The policy may use up to MAX_THREADS threads: the competition pins each instance to
+# that many logical CPUs (hyperthreads), so more threads only compete with each other.
+# Loading libraries, models and Gurobi environments belongs in the solver's
+# constructor, which is timed separately and may take INIT_BUDGET_S. The competition
+# fails an instance that exceeds either budget.
+DECISION_MAX_BUDGET_S = 1.5
+INIT_BUDGET_S = 60.0
+MAX_THREADS = 4
 
 
 # Instructor-only convenience: this repo pairs the public `main/` checkout with a private
@@ -379,6 +391,7 @@ class TaxiDispatcher(Dispatcher):
         self.metrics_tracker = MetricsTracker()
         self.current_solution = None
         self.runtime = Timer()
+        self.decision_time_s: List[float] = []
 
         # Compute the network's travel-time/cost matrices once and share them with every solver
         # instance instead of letting each one recompute them independently (see architecture
@@ -388,7 +401,9 @@ class TaxiDispatcher(Dispatcher):
         self.costs = get_costs(network)
 
         # Initialize the appropriate solver based on the algorithm
+        start = time.perf_counter()
         self.solver = self._initialize_solver(vehicles)
+        self.init_time_s = time.perf_counter() - start
         self.route_plan_builder = RoutePlanBuilder(network, simulation_config, self.metrics_tracker,
                                                     self._create_route_plan)
 
@@ -536,7 +551,9 @@ class TaxiDispatcher(Dispatcher):
         # Uniform entry point across all four algorithms (see architecture finding #1) -- each
         # solver's solve(...) internally does whatever variable-declaration/model-building it needs.
         all_vehicles = [vehicle_state.vehicle for vehicle_state in self.solver.vehicle_request_assign.values()]
+        start = time.perf_counter()
         self.solver.solve(all_vehicles, vehicles, trips, self.rejected_trips, current_time)
+        self.decision_time_s.append(time.perf_counter() - start)
 
         veh_trips_assignments_list = list(self.solver.vehicle_request_assign.values())
         # remove the vehicles without any changes in request-assign
@@ -547,6 +564,25 @@ class TaxiDispatcher(Dispatcher):
             veh_trips_assignments_list, next_leg_by_trip_id, current_time, state)
         self.runtime.stop()
         return route_plans_list, None
+
+    def decision_time_summary(self) -> dict:
+        """Summarize the computing time of the policy and check it against the budget.
+
+        Returns:
+            The solver construction time, the number of decisions (calls to the
+            solver's solve()), their maximum and mean wall-clock time (s), how many
+            exceeded DECISION_MAX_BUDGET_S, and whether the run is within the budget.
+        """
+        times = self.decision_time_s
+        overruns = sum(1 for t in times if t > DECISION_MAX_BUDGET_S)
+        return {
+            col.INIT_TIME_S: round(self.init_time_s, 4),
+            col.NUM_DECISIONS: len(times),
+            col.DECISION_TIME_MAX_S: round(max(times), 4) if times else 0.0,
+            col.DECISION_TIME_MEAN_S: round(sum(times) / len(times), 4) if times else 0.0,
+            col.DECISION_OVERRUNS: overruns,
+            col.WITHIN_BUDGET: overruns == 0 and self.init_time_s <= INIT_BUDGET_S,
+        }
 
     def extract_output(self):
         """
@@ -591,5 +627,6 @@ class TaxiDispatcher(Dispatcher):
             # Service and runtime
             col.PCT_SERVICE: percentage_service,
             col.RUNTIME_S: round(self.runtime.elapsed_since_init(), 3),
+            **self.decision_time_summary(),
         }
         return output_dict

@@ -262,7 +262,7 @@ Algorithm-specific options:
 - `-kp, --known-portion`: Percentage of requests known in advance (0-100).
 - `-an, --advance-notice`: How long before its ready time a request is revealed, in seconds.
 - `-ns, --nb-scenario`: Number of scenarios for consensus.
-- `-cp, --consensus-params`: `qualitative` or `quantitative`.
+- `-cp, --consensus-params`: `qualitative`, `quantitative` or `regret`.
 - `-dm, --dest-method`: `default`, `fix_variables`, `fix_arrivals`, `bonus`.
 - `-wp, --weight`: Weight of the first objective under `multi_objective` (0-1).
 - `-s, --seed`: Random seed, where the algorithm uses one.
@@ -419,6 +419,8 @@ Number of scenarios sampled by `"consensus"` (default `10`).
 ### consensus_params
 - `"qualitative"`: Count votes for the best request in each scenario.
 - `"quantitative"`: Weight each vote by the scenario's objective value.
+- `"regret"`: Score every possible decision in each scenario by the scenario's optimal
+  value minus the regret of that decision (Bent & Van Hentenryck, 2004).
 
 ### destroy_method
 Applies to `"re_optimize"`:

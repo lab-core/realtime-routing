@@ -15,9 +15,12 @@ from src.utilities.types import TripLike, VehicleLike, TravelTimeMatrix
 class StochasticSolver(Solver):
     """Online stochastic solution: scenario generation plus offline solve per scenario.
 
-    Two types of consensus:
+    Two types of consensus, plus the regret algorithm:
         - qualitative: aggregate which request is "best" across scenarios (e.g. by voting).
         - quantitative: use scenario objective values to score best request-vehicle assignments.
+        - regret: score every request-vehicle assignment in every scenario by the
+          scenario's optimal value minus the regret of that assignment
+          (Bent & Van Hentenryck, 2004).
 
     Attributes:
     ------------
@@ -104,6 +107,9 @@ class StochasticSolver(Solver):
         elif self.consensus_type == ConsensusParams.QUALITATIVE:
             assigned_requests = self.qualitative_consensus(K, P_not_assigned, current_time)
 
+        elif self.consensus_type == ConsensusParams.REGRET:
+            assigned_requests = self.regret_algorithm(K, P_not_assigned, current_time)
+
         # Step 2: check the feasibility of the solution
         self.create_online_solution()
         if self.verify_constraints(K, assigned_requests):
@@ -159,3 +165,31 @@ class StochasticSolver(Solver):
         raise NotImplementedError("StochasticSolver.quantitative_consensus() not implemented")
         return assigned_requests
 
+    def regret_algorithm(
+        self, K: List[VehicleLike], P_not_assigned: List[TripLike], current_time: float
+    ) -> List[TripLike]:
+        """Assign requests using the regret algorithm (Bent & Van Hentenryck, 2004).
+
+        See R. Bent and P. Van Hentenryck, "Regrets Only! Online Stochastic Optimization
+        under Time Constraints" (AAAI 2004) and "Scenario-Based Planning for Partially
+        Dynamic Vehicle Routing with Stochastic Customers" (Operations Research, 2004).
+
+        Args:
+            K: Set of vehicles.
+            P_not_assigned: Set of customers not yet assigned to be served, sorted by
+                ready time.
+            current_time: Current time (for scenario generation).
+
+        Returns:
+            The list of assigned requests.
+
+        Hint:
+            - Generate multiple scenarios and solve each one only once with
+              OfflineSolver.
+            - In each scenario, score every candidate decision (request i served
+              first by vehicle k) by the scenario's optimal value minus an
+              approximate regret: change the scenario's solution so that it makes
+              this decision (re-insert i first on k's route) and measure the loss.
+            - Assign one request at a time and update vehicle state before the next.
+        """
+        raise NotImplementedError("StochasticSolver.regret_algorithm() not implemented")

@@ -6,9 +6,10 @@ from multimodalsim.config.optimization_config import OptimizationConfig, NoDeepC
 
 from src.simulation.data_reader import TaxiDataReader
 from src.simulation.taxi_dispatcher import TaxiDispatcher
-from src.utilities.enums import Algorithm, SolutionMode
+from src.utilities.enums import Algorithm, Objectives, SolutionMode
 from src.utilities.config import SimulationConfig
 from src.utilities.config_tools import compute_instance_fingerprint
+from src.utilities.optima import lookup_optimum
 from src.utilities import result_columns as col
 
 
@@ -17,6 +18,35 @@ class CompetitiveRatioBaselineError(Exception):
     compute Competitive Ratio is missing or can't be verified as matching the instance actually
     being run -- see run_taxi_simulation's competitive-ratio block.
     """
+
+
+# Objectives where more is better; the others (wait time, cost, empty travel) are minimized.
+MAXIMIZED_OBJECTIVES = {
+    Objectives.TOTAL_PROFIT,
+    Objectives.TOTAL_REVENUE,
+    Objectives.TOTAL_CUSTOMERS,
+    Objectives.MULTI_OBJECTIVE,
+}
+
+
+def gap_to_optimal_percent(value: float, optimum: float, objective: Objectives) -> float:
+    """Return the gap between a solution and the offline optimum, in % of the optimum.
+
+    0 means optimal; the value is positive for a worse solution, whether the objective
+    is maximized or minimized.
+
+    Args:
+        value: The objective value of the solution.
+        optimum: The objective value of the offline optimum (full information).
+        objective: The objective, which tells whether more is better.
+
+    Returns:
+        The gap in %, rounded to 0.01 (0 when the optimum is 0).
+    """
+    if optimum == 0:
+        return 0.0
+    gap = optimum - value if objective in MAXIMIZED_OBJECTIVES else value - optimum
+    return round(100 * gap / abs(optimum), 2)
 
 
 def run_taxi_simulation(
@@ -56,6 +86,9 @@ def run_taxi_simulation(
             TP1 was never meant to cover) are unaffected. Only pass True from an entry point where
             a human is actually going to read/compare this result (run_tests.py's
             run_single_test/run_scenarios, Run_Example.py).
+            When the instance's folder ships its P* (optima.json, time window 180 s), a
+            missing TP1 baseline is not an error: 'Gap to optimal (%)' is then computed
+            against the shipped P* (and 'Competitive Ratio' is left out).
 
         Output:
         ------------
@@ -173,11 +206,20 @@ def run_taxi_simulation(
     info_dict.update({col.WEIGHT: config.weight})
 
     if config.solution_mode != SolutionMode.OFFLINE:
+        # P* shipped with the public instances (optima.json): the fallback for the
+        # gap to optimal when TP1's offline results are missing for this run.
+        shipped_optimum = lookup_optimum(
+            os.path.dirname(test_folder),
+            os.path.basename(test_folder),
+            config.objective,
+            config.time_window,
+            config.weight,
+        )
         Results_folder = os.path.join(os.path.dirname(test_folder), "Results")
         Offline_Solution_path = os.path.join(Results_folder, "TP1_simulation_results.csv")
 
         if not os.path.exists(Offline_Solution_path):
-            if require_competitive_ratio:
+            if require_competitive_ratio and shipped_optimum is None:
                 raise CompetitiveRatioBaselineError(
                     f"Competitive Ratio requires TP1's offline results, but "
                     f"'{Offline_Solution_path}' does not exist. Run the TP1 scenario first "
@@ -185,20 +227,20 @@ def run_taxi_simulation(
         else:
             offline_df = pd.read_csv(Offline_Solution_path, index_col=col.KEY)
             if unique_key not in offline_df.index:
-                if require_competitive_ratio:
+                if require_competitive_ratio and shipped_optimum is None:
                     raise CompetitiveRatioBaselineError(
                         f"'{Offline_Solution_path}' exists but has no baseline for '{unique_key}' "
                         f"(instance={os.path.basename(test_folder)}, time_window={config.time_window}, "
                         f"objective={obj_type}). Run TP1 for this instance/time-window/objective "
                         f"combination before trusting Competitive Ratio here.")
             elif col.INSTANCE_FINGERPRINT not in offline_df.columns:
-                if require_competitive_ratio:
+                if require_competitive_ratio and shipped_optimum is None:
                     raise CompetitiveRatioBaselineError(
                         f"'{Offline_Solution_path}' predates fingerprint verification, so it can't "
                         f"be confirmed to match the instance files on disk now. Re-run TP1 to "
                         f"regenerate it with a verifiable baseline.")
             elif offline_df.loc[unique_key, col.INSTANCE_FINGERPRINT] != info_dict[col.INSTANCE_FINGERPRINT]:
-                if require_competitive_ratio:
+                if require_competitive_ratio and shipped_optimum is None:
                     raise CompetitiveRatioBaselineError(
                         f"TP1 baseline for '{unique_key}' is stale: it was computed on different "
                         f"instance file contents than what's on disk now for "
@@ -209,6 +251,13 @@ def run_taxi_simulation(
                 competitive_ratio = round(output_dict[col.OBJECTIVE_VALUE] / offline_value, 2) if\
                     offline_value != 0 else 0
                 info_dict.update({col.COMPETITIVE_RATIO: competitive_ratio})
+                info_dict.update({col.GAP_TO_OPTIMAL: gap_to_optimal_percent(
+                    output_dict[col.OBJECTIVE_VALUE], offline_value, config.objective)})
+
+        if col.GAP_TO_OPTIMAL not in info_dict and shipped_optimum is not None:
+            info_dict[col.GAP_TO_OPTIMAL] = gap_to_optimal_percent(
+                output_dict[col.OBJECTIVE_VALUE], shipped_optimum, config.objective
+            )
 
 
 

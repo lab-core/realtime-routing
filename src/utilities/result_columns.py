@@ -35,6 +35,14 @@ AVG_WAIT_TIME_S = 'Avg. wait time (s)'
 EMPTY_TRAVEL_TIME_MIN = 'Empty travel time (min)'  # unit is "min", unlike its "(s)" wait-time siblings, preserved as-is
 PCT_SERVICE = '% of Service'
 RUNTIME_S = 'runtime (s)'
+# Wall-clock time of each call to the solver's solve() (one decision), see
+# taxi_dispatcher.py.
+INIT_TIME_S = 'Init time (s)'
+NUM_DECISIONS = '# Decisions'
+DECISION_TIME_MAX_S = 'Max decision time (s)'
+DECISION_TIME_MEAN_S = 'Mean decision time (s)'
+DECISION_OVERRUNS = 'Decisions over budget'
+WITHIN_BUDGET = 'Within time budget'
 
 # -- Written by run_simulation.py's info_dict --
 KEY = 'Key'
@@ -54,6 +62,8 @@ DESTROY_METHOD = 'Destroy Method'
 WEIGHT = 'weight'
 WEIGHT_LEGACY = 'Weight profit'  # older fallback name multi_plot still checks for
 COMPETITIVE_RATIO = 'Competitive Ratio'
+# Gap to the offline optimum (TP1 baseline), in % of it; 0 = optimal, always >= 0.
+GAP_TO_OPTIMAL = 'Gap to optimal (%)'
 
 # -- Derived display-only columns, computed in reporting_tools.py, consumed in visualization.py --
 SOLUTION_DESCRIPTION = 'Solution Description'
@@ -65,4 +75,5 @@ ALGORITHMS = 'Algorithms'
 DISPLAY_COLUMNS = [
     TEST, NUM_TRIPS, NUM_VEHICLES, SOLUTION_MODE, TIME_WINDOW_S, WEIGHT,
     ALGORITHM, OBJECTIVE_TYPE, OBJECTIVE_VALUE, PCT_SERVICE, RUNTIME_S,
+    DECISION_TIME_MEAN_S, DECISION_TIME_MAX_S,
 ]

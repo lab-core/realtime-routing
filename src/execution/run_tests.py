@@ -107,7 +107,7 @@ def run_scenarios(part: str, SCENARIOS: Dict[str, Dict[str, Any]],
     cols_to_print = result_columns.DISPLAY_COLUMNS
     with pd.option_context('display.colheader_justify', 'center'):
         # to_markdown will print headers on top, values below
-        print(df[cols_to_print].to_markdown(tablefmt="pipe", index=False))
+        print(df.reindex(columns=cols_to_print).to_markdown(tablefmt="pipe", index=False))
 
 def generate_combinations(params: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Generates all parameter combinations for scenarios."""
@@ -193,6 +193,7 @@ def create_simulation_config(comb: Dict[str, Any]) -> SimulationConfig:
         consensus=consensus_config,
         re_optimize=re_optimize_config,
         dqn=dqn_config,
+        seed=comb.get("seed"),
     )
 
     return config

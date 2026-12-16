@@ -24,6 +24,8 @@ _nb_requests, _generation_sim_time = derive_consensus_params(DEBUG_INSTANCE_PATH
 # a different greedy score and a different calc_objective_value branch, and it is the one TP1's
 # exercises target, so profit-only coverage would leave it untested. dqn is structural-only (see
 # reference_test.py's test_dqn_structural) -- an untrained network has no stable "expected" output.
+# regret (consensus with ConsensusParams.REGRET) is structural-only too (see
+# test_regret_structural).
 CHECKS = {
     "mip_solver": lambda: SimulationConfig(
         objective=Objectives.TOTAL_PROFIT, algorithm=Algorithm.MIP_SOLVER,
@@ -47,6 +49,15 @@ CHECKS = {
         consensus=ConsensusConfig(
             nb_scenario=5, nb_requests=_nb_requests, generation_sim_time=_generation_sim_time,
             consensus_param=ConsensusParams.QUALITATIVE, seed=0,
+        ),
+    ),
+    "regret": lambda: SimulationConfig(
+        objective=Objectives.TOTAL_PROFIT, algorithm=Algorithm.CONSENSUS,
+        solution_mode=SolutionMode.FULLY_ONLINE, time_window=TIME_WINDOW,
+        consensus=ConsensusConfig(
+            nb_scenario=2, nb_requests=_nb_requests,
+            generation_sim_time=_generation_sim_time,
+            consensus_param=ConsensusParams.REGRET, seed=0,
         ),
     ),
     "dqn": lambda: SimulationConfig(

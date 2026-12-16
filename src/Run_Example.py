@@ -80,6 +80,7 @@ def parse_arguments() -> tuple[str, SimulationConfig]:
                               "- greedy: Greedy approach to assign requests to vehicles.\n"
                               "- random: Random approach to assign requests to vehicles.\n"
                               "- ranking: Ranking approach to assign requests to vehicles.\n"
+                              "- ai_ranking: AI-generated Ranking, to review (TP3).\n"
                               "- consensus: Consensus approach to assign requests to vehicles.\n"
                               "- re_optimize: Re-optimize the solution based on destroy and repair.\n"
                               "- competition: Your team's policy in competition/<season>/policy.py.\n"
@@ -116,6 +117,8 @@ def parse_arguments() -> tuple[str, SimulationConfig]:
                         help=("Type of consensus algorithm:\n"
                               "- qualitative: Increment a counter for the best request in each scenario.\n"
                               "- quantitative: Credit the best request with the optimal solution value.\n"
+                              "- regret: Score decisions by optimal value "
+                              "minus regret.\n"
                               "Default: quantitative"))
 
     parser.add_argument("-dm", "--dest-method", type=str, default="default",
@@ -134,7 +137,8 @@ def parse_arguments() -> tuple[str, SimulationConfig]:
                              "step (slower, legacy mode). Default: off (faster).")
 
     parser.add_argument("-s", "--seed", type=int, default=None,
-                        help="Seed for the consensus algorithm's own scenario-sampling randomness. "
+                        help="Seed of the algorithm's randomness (Consensus scenario "
+                             "sampling, Random choices, Ranking/AI Ranking ranks). "
                              "Default: unseeded.")
 
     args = parser.parse_args()
@@ -179,6 +183,7 @@ def parse_arguments() -> tuple[str, SimulationConfig]:
         weight=args.weight,
         consensus=consensus_config,
         re_optimize=re_optimize_config,
+        seed=args.seed,
     )
 
     return args.instance, config, args.deep_copy

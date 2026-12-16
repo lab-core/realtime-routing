@@ -6,7 +6,8 @@ Compares the full output dict against a fixture (expected_results.json), so it c
 consensus are compared against the fixture under total_profit, and mip_solver/greedy again under
 total_customers (a different objective expression, greedy score and calc_objective_value branch);
 dqn is a structural-only check (a freshly-initialized, untrained network has no stable expected
-output to pin).
+output to pin), and so is the regret variant of consensus (a smoke test, not pinned in
+the fixture).
 
 Run with: python -m unittest src.execution.reference_test
 If solver behavior legitimately changes (e.g. a mip_gap/Threads tuning change), regenerate the
@@ -19,14 +20,26 @@ from src.execution.reference_test_config import CHECKS, DEBUG_INSTANCE_PATH, FIX
 from src.simulation.run_simulation import run_taxi_simulation
 from src.utilities import result_columns as col
 
+# Timing columns (wall-clock time of the run and of each decision): not pinned.
+TIMING_COLUMNS = (
+    col.RUNTIME_S,
+    col.INIT_TIME_S,
+    col.NUM_DECISIONS,
+    col.DECISION_TIME_MAX_S,
+    col.DECISION_TIME_MEAN_S,
+    col.DECISION_OVERRUNS,
+    col.WITHIN_BUDGET,
+)
+
 
 def run_check(name: str) -> dict:
-    """Run one algorithm against Debug_1 and return its output dict, minus the non-deterministic
-    "runtime (s)" key.
+    """Run one algorithm against Debug_1 and return its output dict, minus the
+    non-deterministic timing columns (see TIMING_COLUMNS).
     """
     config = CHECKS[name]()
     _, output_dict = run_taxi_simulation(test_folder=DEBUG_INSTANCE_PATH, config=config)
-    output_dict.pop(col.RUNTIME_S, None)
+    for column in TIMING_COLUMNS:
+        output_dict.pop(column, None)
     return output_dict
 
 
@@ -61,6 +74,16 @@ class ReferenceTestCase(unittest.TestCase):
         served = output_dict[col.NUM_SERVED]
         total_requests = served + output_dict[col.NUM_REJECTED]
         self.assertTrue(0 <= served <= total_requests)
+
+    def test_regret_structural(self) -> None:
+        """Run consensus with ConsensusParams.REGRET and check the result's shape.
+
+        The simulation itself raises ValueError if a decision is infeasible.
+        """
+        output_dict = run_check("regret")
+        served = output_dict[col.NUM_SERVED]
+        total_requests = served + output_dict[col.NUM_REJECTED]
+        self.assertTrue(0 < served <= total_requests)
 
 
 if __name__ == "__main__":

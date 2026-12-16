@@ -38,6 +38,9 @@ class ConsensusConfig:
                 - QUALITATIVE : A counter is incremented for the best request to assign at each scenario.
                 - QUANTITATIVE : The best request to assign is credited by the optimal solution value,
                                  rather than merely incrementing a counter.
+                - REGRET : Every candidate decision is credited by the scenario's
+                           optimal value minus the approximate regret of that
+                           decision (Bent & Van Hentenryck, 2004).
     """
     nb_scenario: int
     nb_requests: int
@@ -153,6 +156,7 @@ class SimulationConfig:
                 - GREEDY : greedy approach to assign requests to vehicles
                 - RANDOM : random algorithm to assign arrival requests to vehicles
                 - RANKING : ranking method to assign arrival requests to vehicles
+                - AI_RANKING : AI-generated implementation of RANKING, to review (TP3)
                 - CONSENSUS : consensus online stochastic algorithm to assign arrival requests to vehicles
                 - RE_OPTIMIZE: Algorithm to re-optimize the solution based on destroy and repair
                 - DQN : learned Q-value based global-pair selection (see solvers/dqn_solver.py)
@@ -179,6 +183,9 @@ class SimulationConfig:
             Required when algorithm is RE_OPTIMIZE; must be None otherwise.
         dqn: Optional[DQNConfig]
             Required when algorithm is DQN; must be None otherwise.
+        seed: Optional[int]
+            Seed of the online algorithms' randomness (the vehicle ranks of RANKING and
+            AI_RANKING, the choices of RANDOM), for reproducible runs. None: unseeded.
     """
     objective: Objectives = Objectives.TOTAL_CUSTOMERS
     algorithm: Algorithm = Algorithm.MIP_SOLVER
@@ -190,6 +197,7 @@ class SimulationConfig:
     consensus: Optional[ConsensusConfig] = None
     re_optimize: Optional[ReOptimizeConfig] = None
     dqn: Optional[DQNConfig] = None
+    seed: Optional[int] = None
 
     def __post_init__(self):
         # Validate common parameters if necessary

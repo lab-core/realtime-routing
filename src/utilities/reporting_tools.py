@@ -36,6 +36,11 @@ def print_result_as_table(results: dict):
         (name, results.get(name, results.get(legacy_fallbacks.get(name), "")))
         for name in col.DISPLAY_COLUMNS
     ]
+    # Single-result extras, shown when the run produced them (the batch table keeps
+    # DISPLAY_COLUMNS only).
+    extras = [col.COMPETITIVE_RATIO, getattr(col, "GAP_TO_OPTIMAL", None), col.NUM_DECISIONS,
+              col.INIT_TIME_S, col.DECISION_OVERRUNS, col.WITHIN_BUDGET]
+    rows += [(name, results[name]) for name in extras if name in results]
 
     # Convert values to strings (safe for None, numbers, etc.)
     rows = [(k, "" if v is None else str(v)) for k, v in rows]

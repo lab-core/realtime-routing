@@ -125,12 +125,13 @@
           50
         ],
         "time_windows": [
-          120
+          180
         ],
         "destroy_method": [
           "default",
           "fix_variables",
-          "fix_arrivals"
+          "fix_arrivals",
+          "bonus"
         ]
       }
     },
@@ -154,12 +155,13 @@
           "advance_notice"
         ],
         "time_windows": [
-          120
+          180
         ],
         "destroy_method": [
           "default",
           "fix_variables",
-          "fix_arrivals"
+          "fix_arrivals",
+          "bonus"
         ]
       }
     },
@@ -174,9 +176,7 @@
           "Instance_5"
         ],
         "objectives": [
-          "total_profit",
-          "waiting_time",
-          "total_customers"
+          "total_profit"
         ],
         "algorithms": [
           "greedy",
@@ -188,9 +188,35 @@
           "advance_notice"
         ],
         "time_windows": [
-          120,
-          180,
-          240
+          180
+        ]
+      }
+    },
+    {
+      "scenario": "TP3_AI",
+      "parameters": {
+        "instances": [
+          "Instance_1",
+          "Instance_2",
+          "Instance_3",
+          "Instance_4",
+          "Instance_5"
+        ],
+        "objectives": [
+          "total_profit"
+        ],
+        "algorithms": [
+          "ai_ranking"
+        ],
+        "solution_mode": [
+          "fully_online",
+          "advance_notice"
+        ],
+        "time_windows": [
+          180
+        ],
+        "seed": [
+          0
         ]
       }
     },
@@ -198,7 +224,9 @@
       "scenario": "TP4_scenario",
       "parameters": {
         "instances": [
-          "Instance_1"
+          "Instance_1",
+          "Instance_2",
+          "Instance_3"
         ],
         "objectives": [
           "total_profit"
@@ -213,15 +241,13 @@
           180
         ],
         "nb_scenario": [
-          2,
-          4,
-          6,
-          8,
-          10
+          1,
+          3,
+          5
         ],
         "consensus_params": [
-          "quantitative",
-          "qualitative"
+          "qualitative",
+          "quantitative"
         ]
       }
     },
@@ -291,53 +317,150 @@
       }
     },
     {
+      "scenario": "TP4_Regret",
+      "parameters": {
+        "instances": [
+          "Instance_1",
+          "Instance_2",
+          "Instance_3"
+        ],
+        "objectives": [
+          "total_profit"
+        ],
+        "algorithms": [
+          "consensus"
+        ],
+        "solution_mode": [
+          "fully_online"
+        ],
+        "time_windows": [
+          180
+        ],
+        "nb_scenario": [
+          1,
+          3,
+          5
+        ],
+        "consensus_params": [
+          "regret"
+        ]
+      }
+    },
+    {
       "scenario": "TP5_DQN_PROFIT",
       "parameters": {
-        "instances": ["Instance_1", "Instance_2", "Instance_3"],
-        "objectives": ["total_profit"],
-        "algorithms": ["dqn"],
-        "solution_mode": ["fully_online"],
-        "time_windows": [240],
-        "model_path": ["data/Models/dqn_model_profit.pt"]
+        "instances": [
+          "Instance_1",
+          "Instance_2",
+          "Instance_3"
+        ],
+        "objectives": [
+          "total_profit"
+        ],
+        "algorithms": [
+          "dqn"
+        ],
+        "solution_mode": [
+          "fully_online"
+        ],
+        "time_windows": [
+          240
+        ],
+        "model_path": [
+          "data/Models/dqn_model_profit.pt"
+        ]
       }
     },
     {
       "scenario": "TP5_DQN_WAIT",
       "parameters": {
-        "instances": ["Instance_1", "Instance_2", "Instance_3"],
-        "objectives": ["waiting_time"],
-        "algorithms": ["dqn"],
-        "solution_mode": ["fully_online"],
-        "time_windows": [240],
-        "model_path": ["data/Models/dqn_model_wait.pt"]
+        "instances": [
+          "Instance_1",
+          "Instance_2",
+          "Instance_3"
+        ],
+        "objectives": [
+          "waiting_time"
+        ],
+        "algorithms": [
+          "dqn"
+        ],
+        "solution_mode": [
+          "fully_online"
+        ],
+        "time_windows": [
+          240
+        ],
+        "model_path": [
+          "data/Models/dqn_model_wait.pt"
+        ]
       }
     },
     {
       "scenario": "TP5_DQN_CUST",
       "parameters": {
-        "instances": ["Instance_1", "Instance_2", "Instance_3"],
-        "objectives": ["total_customers"],
-        "algorithms": ["dqn"],
-        "solution_mode": ["fully_online"],
-        "time_windows": [240],
-        "model_path": ["data/Models/dqn_model_cust.pt"]
+        "instances": [
+          "Instance_1",
+          "Instance_2",
+          "Instance_3"
+        ],
+        "objectives": [
+          "total_customers"
+        ],
+        "algorithms": [
+          "dqn"
+        ],
+        "solution_mode": [
+          "fully_online"
+        ],
+        "time_windows": [
+          240
+        ],
+        "model_path": [
+          "data/Models/dqn_model_cust.pt"
+        ]
       }
     },
     {
       "scenario": "TP5_GREEDY",
       "parameters": {
-        "instances": ["Instance_1", "Instance_2", "Instance_3"],
-        "objectives": ["total_profit", "waiting_time", "total_customers"],
-        "algorithms": ["greedy"],
-        "solution_mode": ["fully_online"],
-        "time_windows": [240]
+        "instances": [
+          "Instance_1",
+          "Instance_2",
+          "Instance_3"
+        ],
+        "objectives": [
+          "total_profit",
+          "waiting_time",
+          "total_customers"
+        ],
+        "algorithms": [
+          "greedy"
+        ],
+        "solution_mode": [
+          "fully_online"
+        ],
+        "time_windows": [
+          240
+        ]
       }
     }
   ],
   "scenario_groups": {
-    "TP2": ["TP2_1", "TP2_2"],
-    "TP4": ["TP4_CONSENSUS", "TP4_GREEDY"],
-    "TP5": ["TP5_DQN_PROFIT", "TP5_DQN_WAIT", "TP5_DQN_CUST", "TP5_GREEDY"]
+    "TP2": [
+      "TP2_1",
+      "TP2_2"
+    ],
+    "TP4": [
+      "TP4_scenario",
+      "TP4_Regret"
+    ],
+    "TP5": [
+      "TP5_DQN_PROFIT",
+      "TP5_DQN_WAIT",
+      "TP5_DQN_CUST",
+      "TP5_GREEDY"
+    ]
   },
   "create_plot": [
     {
@@ -465,17 +588,36 @@
     "known_portion": 0,
     "advance_notice": 1800,
     "nb_vehicles": 30,
-    "seed": 42
+    "seed": 42,
+    "start_index": 21
   },
   "train_dqn": [
     {
       "name": "profit",
       "train_instances": [
-        "Instance_6", "Instance_7", "Instance_8", "Instance_9", "Instance_10",
-        "Instance_11", "Instance_12", "Instance_13", "Instance_14", "Instance_15",
-        "Instance_16", "Instance_17", "Instance_18", "Instance_19", "Instance_20"
+        "Instance_6",
+        "Instance_7",
+        "Instance_8",
+        "Instance_9",
+        "Instance_10",
+        "Instance_11",
+        "Instance_12",
+        "Instance_13",
+        "Instance_14",
+        "Instance_15",
+        "Instance_16",
+        "Instance_17",
+        "Instance_18",
+        "Instance_19",
+        "Instance_20"
       ],
-      "held_out_instances": ["Instance_1", "Instance_2", "Instance_3", "Instance_4", "Instance_5"],
+      "held_out_instances": [
+        "Instance_1",
+        "Instance_2",
+        "Instance_3",
+        "Instance_4",
+        "Instance_5"
+      ],
       "model_path": "data/Models/dqn_model_profit_7.pt",
       "num_episodes": 150,
       "epsilon_start": 1.0,
@@ -489,11 +631,29 @@
     {
       "name": "wait",
       "train_instances": [
-        "Instance_6", "Instance_7", "Instance_8", "Instance_9", "Instance_10",
-        "Instance_11", "Instance_12", "Instance_13", "Instance_14", "Instance_15",
-        "Instance_16", "Instance_17", "Instance_18", "Instance_19", "Instance_20"
+        "Instance_6",
+        "Instance_7",
+        "Instance_8",
+        "Instance_9",
+        "Instance_10",
+        "Instance_11",
+        "Instance_12",
+        "Instance_13",
+        "Instance_14",
+        "Instance_15",
+        "Instance_16",
+        "Instance_17",
+        "Instance_18",
+        "Instance_19",
+        "Instance_20"
       ],
-      "held_out_instances": ["Instance_1", "Instance_2", "Instance_3", "Instance_4", "Instance_5"],
+      "held_out_instances": [
+        "Instance_1",
+        "Instance_2",
+        "Instance_3",
+        "Instance_4",
+        "Instance_5"
+      ],
       "model_path": "data/Models/dqn_model_wait_7.pt",
       "num_episodes": 150,
       "epsilon_start": 1.0,
@@ -507,11 +667,29 @@
     {
       "name": "cust",
       "train_instances": [
-        "Instance_6", "Instance_7", "Instance_8", "Instance_9", "Instance_10",
-        "Instance_11", "Instance_12", "Instance_13", "Instance_14", "Instance_15",
-        "Instance_16", "Instance_17", "Instance_18", "Instance_19", "Instance_20"
+        "Instance_6",
+        "Instance_7",
+        "Instance_8",
+        "Instance_9",
+        "Instance_10",
+        "Instance_11",
+        "Instance_12",
+        "Instance_13",
+        "Instance_14",
+        "Instance_15",
+        "Instance_16",
+        "Instance_17",
+        "Instance_18",
+        "Instance_19",
+        "Instance_20"
       ],
-      "held_out_instances": ["Instance_1", "Instance_2", "Instance_3", "Instance_4", "Instance_5"],
+      "held_out_instances": [
+        "Instance_1",
+        "Instance_2",
+        "Instance_3",
+        "Instance_4",
+        "Instance_5"
+      ],
       "model_path": "data/Models/dqn_model_cust_7.pt",
       "num_episodes": 150,
       "epsilon_start": 1.0,
