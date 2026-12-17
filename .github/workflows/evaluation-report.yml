@@ -1,0 +1,35 @@
+# Opens a pull request (or, if Actions may not create pull requests here, an issue)
+# for each evaluation report that the MTH6602 evaluator pushes to a branch
+# evaluation/<tag>-<sha7>. Uses this repository's own GITHUB_TOKEN only.
+name: Rapport d'évaluation
+
+on:
+  push:
+    branches: ["evaluation/**"]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ouvrir une pull request ou une issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.ref_name }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: |
+          name="${BRANCH#evaluation/}"
+          body="evaluations/${name}.md"
+          title="Évaluation ${name}"
+          test -f "$body" || { echo "no report $body"; exit 1; }
+          if [ -n "$(gh pr list --head "$BRANCH" --state all --json number --jq '.[].number')" ] ||
+             [ -n "$(gh issue list --state all --search "\"$title\" in:title" --json number --jq '.[].number')" ]; then
+            echo "already reported"; exit 0
+          fi
+          gh pr create --head "$BRANCH" --base "$BASE" --title "$title" --body-file "$body" ||
+            gh issue create --title "$title" --body-file "$body"

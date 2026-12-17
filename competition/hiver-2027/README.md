@@ -66,8 +66,11 @@ Gurobi and your own code share the 4 logical CPUs of the instance.
    the team's pseudonym and the repository (`account/repository`); no names.
 3. Within 15 minutes, the team's **deploy key** appears in the "Registered teams" table of
    the page. Add it in your repository's *Settings → Deploy keys → Add deploy key*,
-   **without** checking "Allow write access". The status turns to "connected" at the
-   next check (10 minutes at most): turing can now read your tags, and nothing else.
+   **checking** "Allow write access". The status turns to "connected" at the next check
+   (10 minutes at most): turing can now read your tags and push your private reports
+   (below).
+4. Also check *Settings → Actions → General → Allow GitHub Actions to create and approve
+   pull requests*, so that each report opens a pull request (otherwise, an issue).
 
 ## How to submit
 
@@ -87,6 +90,19 @@ git push origin hiver-2027-1
 - A tag name can be reused after deleting it (`git push --delete origin hiver-2027-1`):
   if it then points to another commit, it is a new submission (same daily limit); on the
   same commit, it is not evaluated again.
+
+## Your private report
+
+For **each** submission (each tag on a commit, including a tag moved to another
+commit), turing pushes a branch `evaluation/<tag>-<sha7>` to your repository. It adds one
+file, `evaluations/<tag>-<sha7>.md`, on top of the submitted commit, and the workflow
+`.github/workflows/evaluation-report.yml` opens a pull request with it (keep this
+workflow). The report gives the status of the submission (evaluated, ignored by the daily
+limit, or invalid with the reason) and, per hidden instance, its status (ok, decision over
+1.5 s, constructor over 60 s, timeout, killed, crash with the exception type), gap to
+optimal and times. No log is returned (hidden instances): reproduce an error with
+`python -m src.evaluate_local`. Close or merge the pull request as you like. The public
+leaderboard only shows your best submission.
 
 ## Example: a random policy
 
