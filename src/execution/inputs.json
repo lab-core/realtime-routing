@@ -494,16 +494,9 @@
         {
           "plot_name": "compare_algorithm_plot",
           "metrics": [
-            "Competitive Ratio",
-            "runtime (s)"
-          ]
-        },
-        {
-          "plot_name": "compare_algorithm_plot",
-          "metrics": [
+            "Gap to optimal (%)",
             "% of Service",
-            "Total profit",
-            "Total wait time (s)"
+            "Max decision time (s)"
           ]
         }
       ]
@@ -514,21 +507,9 @@
         {
           "plot_name": "compare_algorithm_plot",
           "metrics": [
+            "Gap to optimal (%)",
             "% of Service",
-            "Average profit ($)",
-            "Avg. wait time (s)"
-          ]
-        },
-        {
-          "plot_name": "compare_timeWindow_plot",
-          "metrics": [
-            "Competitive Ratio"
-          ]
-        },
-        {
-          "plot_name": "compare_timeWindow_plot",
-          "metrics": [
-            "Objective value"
+            "Max decision time (s)"
           ]
         }
       ]
@@ -539,7 +520,7 @@
         {
           "plot_name": "number_scenarios",
           "metrics": [
-            "Objective value"
+            "Gap to optimal (%)"
           ]
         }
       ]
@@ -550,16 +531,15 @@
         {
           "plot_name": "compare_algorithm_plot",
           "metrics": [
-            "Competitive Ratio",
-            "runtime (s)"
+            "Gap to optimal (%)",
+            "% of Service",
+            "Max decision time (s)"
           ]
         },
         {
-          "plot_name": "compare_algorithm_plot",
+          "plot_name": "number_scenarios",
           "metrics": [
-            "% of Service",
-            "Average profit ($)",
-            "Avg. wait time (s)"
+            "Gap to optimal (%)"
           ]
         }
       ]

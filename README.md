@@ -22,6 +22,11 @@ The project builds on two separate modules, installed automatically as pre-built
 
 All source lives under `src/`.
 
+**AI-usage log.** Every lab report ends with the AI-usage log `JOURNAL_IA.md` (a report without
+it gets 0, even if no AI was used). AI assistants that read `AGENTS.md` (Claude Code through
+`CLAUDE.md` and its `/journal-ia` skill, Codex, Copilot, Cursor, ...) append one row per task
+themselves; the last column, what your team kept and checked, is yours to fill.
+
 ### simulation
 - **data_reader.py**: Reads requests, vehicles and the network graph, and applies the solution mode.
 - **ride_request.py**: Defines the `RideRequest` class and its attributes.
@@ -286,10 +291,11 @@ results into a single `<GROUP>_simulation_results.csv`. The mapping lives in `in
 
 Results are written to `data/Real_Instances/Results`.
 
-**Run `TP1` first.** The other scenarios report a `Competitive Ratio` against TP1's offline-optimal
-results. If TP1 has not been run for the instance, time window and objective being tested -- or its
-saved results no longer match the instance files on disk -- the run stops with an error telling you
-to re-run TP1, rather than quietly comparing against the wrong baseline.
+**Gap to optimal.** The online scenarios report a `Gap to optimal (%)` against the offline optimum
+P*: the value shipped in `data/Real_Instances/optima.json` (20 public instances, 180 s, every
+objective), or TP1's offline results for any other instance or time window. If neither is
+available -- or TP1's saved results no longer match the instance files on disk -- the run stops with
+an error telling you to run TP1, rather than quietly comparing against the wrong baseline.
 
 ## Creating Plots
 
@@ -301,6 +307,15 @@ to re-run TP1, rather than quietly comparing against the wrong baseline.
     ```bash
     python -m src.main -sn <SCENARIO_NAME>
     ```
+
+The PNG files are written next to the CSV. Each lab report includes them as they are:
+
+| Scenario | Figures |
+|---|---|
+| `TP1` | `offline_plot.png` (bars: % of service, profit and wait time per objective and time window) |
+| `TP1_Multi` | `TP1_plot_2.png` (profit against wait time, and % of service against ω) |
+| `TP2`, `TP3`, `TP4` | `TP<n>_plot_3.png` (bars: gap to optimal, % of service and max decision time per algorithm and solution mode) |
+| `TP4` | also `TP4_plot_1.png` (gap to optimal against the number of scenarios) |
 
 ## Using the Viewer
 

@@ -1,5 +1,4 @@
 import csv
-import difflib
 import hashlib
 import math
 import os
@@ -126,9 +125,22 @@ def compute_instance_fingerprint(instance_folder: str) -> str:
 
 
 def match_enum(arg, enum):
-    enum_values = {e.value.lower(): e for e in enum}
-    match = difflib.get_close_matches(arg.lower(), enum_values.keys(), n=1, cutoff=.2)
-    if match:
-        return enum_values[match[0]]
+    """Return the member of ``enum`` named by ``arg`` (value or name).
 
-    raise ValueError("Not found in enum: " + arg)
+    Case, spaces and hyphens are ignored ("ai_ranking" is "AI Ranking"), and an unambiguous
+    part of a value is accepted ("mip" is "MIP_Solver", "profit" is "total_profit"). Anything
+    else is an error: a fuzzy match would silently turn a typo into another setting (e.g.
+    "online" into "offline").
+    """
+    def norm(text):
+        return str(text).strip().lower().replace(" ", "_").replace("-", "_")
+
+    key = norm(arg)
+    for member in enum:
+        if key in (norm(member.value), norm(member.name)):
+            return member
+    candidates = [member for member in enum
+                  if key and (key in norm(member.value) or key in norm(member.name))]
+    if len(candidates) == 1:
+        return candidates[0]
+    raise ValueError(f"'{arg}' is not one of: {', '.join(str(m.value) for m in enum)}")

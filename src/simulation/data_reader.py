@@ -74,10 +74,12 @@ class TaxiDataReader(DataReader):
         with open(self.__requests_file_path, 'r', newline='') as rFile:
             csv_data = list(csv.DictReader(rFile, delimiter=';'))
             nb_passengers = 1  # Each request corresponds to 1 passenger.
-            # random.seed(42)
-            # Shuffle the indices and select known_portion of them
+            # Shuffle the indices and select known_portion of them. A local generator, seeded
+            # with the run's seed (0 if none): every algorithm and destroy method compared on
+            # an instance sees the same known requests, and the global random state is not
+            # touched.
             indices = list(range(len(csv_data)))
-            random.shuffle(indices)
+            random.Random(0 if config.seed is None else config.seed).shuffle(indices)
             known_trip_indices = indices[:int(len(csv_data) * config.known_portion/100)]
 
             for idx, entry in enumerate(csv_data):
@@ -140,7 +142,6 @@ class TaxiDataReader(DataReader):
                     shortest_travel_time=travel_time
                 )
                 trips.append(trip)
-        random.seed(None)
         return trips
 
     def get_vehicles(self, vehicles_end_time: Optional[float] = None):

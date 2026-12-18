@@ -1,5 +1,7 @@
 import logging
 import os
+
+import pandas as pd
 from typing import Any, Callable, Dict, List
 
 from src.reporting.visualization import (offline_plot, compare_algorithm_plot, compare_timeWindow_plot,
@@ -50,6 +52,8 @@ def handle_create_plot(config_data: List[Dict[str, Any]], scenario: str) -> None
         logging.error(f"Result file '{file_path}' does not exist.")
         return
 
+    columns = set(pd.read_csv(file_path, nrows=0).columns)
+
     # Iterate over each plot configuration for the scenario
     for plot in plot_entries:
         plot_name = plot.get("plot_name")
@@ -57,6 +61,13 @@ def handle_create_plot(config_data: List[Dict[str, Any]], scenario: str) -> None
 
         if not plot_name:
             logging.warning(f"Plot entry without a plot_name found in scenario '{scenario}'. Skipping.")
+            continue
+
+        missing = [metric for metric in metrics if metric not in columns]
+        if missing:
+            # E.g. results written by an older version of the code: re-run the scenario.
+            logging.error(f"'{file_path}' has no column {', '.join(missing)}: re-run the "
+                          f"scenario '{scenario}' before creating its plots.")
             continue
 
         plot_function = PLOT_FUNCTIONS.get(plot_name)

@@ -81,7 +81,7 @@ def compare_algorithm_plot(data_path, metrics):
 
     # Ensure that 'Solution Description' is created correctly
     df[col.SOLUTION_DESCRIPTION] = df.apply(create_solution_description, axis=1)
-    df[col.ALGORITHMS] = df.apply(merge_algorithms_param, axis=1)
+    df[col.ALGORITHMS] = df.apply(merge_algorithms_param, axis=1, with_scenarios=True)
 
 
 
@@ -103,7 +103,10 @@ def compare_algorithm_plot(data_path, metrics):
 
     # Define figure size
     # Width scales with number of Objective_types, height scales with number of metrics
-    fig_width = 1.2 * len(solution_descriptions) * ncols + 0.7 * ncols
+    # Wide enough for the bars and their labels (TP4 has 9 algorithm variants).
+    group_width = max(1.6, 0.35 * len(algorithms))
+    legend_width = 0.6 + 0.09 * max(len(str(a)) for a in algorithms)
+    fig_width = group_width * len(solution_descriptions) * ncols + 0.7 * ncols + legend_width
     fig_height = len(metrics) * 2.4 + 0.7
     fig, axes = plt.subplots(nrows, ncols, figsize=(fig_width, fig_height), sharex=True, sharey='row')
 
@@ -145,6 +148,11 @@ def compare_algorithm_plot(data_path, metrics):
                 y_max = min(combined_max + step_size, 1)
             # Format y-axis labels for Competitive Ratio
             y_formatter = ticker.FormatStrFormatter('%.1f')
+        elif metric == col.GAP_TO_OPTIMAL and combined_min < 0:
+            # Below a TP1 baseline that is not optimal: keep negative gaps visible.
+            y_min = combined_min - 0.5 * step_size
+            y_max = combined_max + 0.5 * step_size
+            y_formatter = None
         else:
             y_min = max(0, combined_min - 0.5 * step_size)
             y_max = combined_max + 0.5 * step_size
@@ -183,8 +191,10 @@ def compare_algorithm_plot(data_path, metrics):
             add_data_labels(ax, metric, y_min, y_max, 0.15)
 
             # Customize y-axis limits and legend
-            if i == 0 and j == 0:
-                ax.legend(title=col.ALGORITHMS, fontsize=9, labelspacing=0.2, title_fontproperties={'weight': 'bold', 'size': 9}, edgecolor='darkslategray')
+            if i == 0 and j == ncols - 1:
+                # Outside the axes, on the right: never over the bars.
+                ax.legend(title=col.ALGORITHMS, fontsize=9, labelspacing=0.2, title_fontproperties={'weight': 'bold', 'size': 9}, edgecolor='darkslategray',
+                          loc='upper left', bbox_to_anchor=(1.02, 1))
             else:
                 ax.legend().remove()
             # Set title for each Objective_type column
@@ -196,7 +206,7 @@ def compare_algorithm_plot(data_path, metrics):
 
     # Adjust layout for better spacing
     plt.tight_layout()
-    plt.subplots_adjust(hspace=0, wspace=0)
+    plt.subplots_adjust(hspace=0.08, wspace=0)
 
     # Extract the base name from data_path and construct the plot name
     plot_prefix = get_plot_prefix(data_path)

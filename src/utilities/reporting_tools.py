@@ -67,10 +67,13 @@ def create_solution_description(row):
     else:
         return row[col.SOLUTION_MODE]
 
-def merge_algorithms_param(row):
+def merge_algorithms_param(row, with_scenarios=False):
     if row[col.ALGORITHM] == Algorithm.CONSENSUS.value:
- #       return f"{row[col.CONSENSUS_TYPE]}"
-        return f"Consensus ({row[col.CONSENSUS_TYPE]})"
+        scenarios = row.get(col.NUM_SCENARIOS)
+        if not with_scenarios or scenarios is None or scenarios != scenarios:  # NaN
+            return f"Consensus ({row[col.CONSENSUS_TYPE]})"
+        # One bar per number of scenarios (TP4 compares 1, 3 and 5).
+        return f"Consensus ({row[col.CONSENSUS_TYPE]}, {int(scenarios)} sc.)"
     elif row[col.ALGORITHM] == Algorithm.RE_OPTIMIZE.value:
         return f"LNS ({row[col.DESTROY_METHOD]})"
     else:
@@ -117,8 +120,11 @@ def add_data_labels(ax, metric, y_min, y_max, threshold=0.15):
                 color = 'black'
 
             # Format the label based on the metric
-            if y_max > 100:
+            if y_max > 1000:  # e.g. profits; not a % of service, whose axis passes 100
                 label = f"{height:.0f}"
+            elif 0 < abs(height) < 0.01:
+                # E.g. Greedy decides in ~0.0005 s: ".2f" would print 0.00.
+                label = f"{height:.0e}"
             else:
                 label = f"{height:.2f}"
 
