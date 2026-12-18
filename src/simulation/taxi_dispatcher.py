@@ -342,6 +342,23 @@ class RoutePlanBuilder:
         return route_plan
 
 
+def trip_order(trip: Any) -> tuple:
+    """Return the sort key of a request: ready time, then trip id.
+
+    Numeric ids are compared as numbers, so the order is the order of the instance file.
+
+    Args:
+        trip: A request.
+
+    Returns:
+        The key, the same in every run.
+    """
+    trip_id = str(trip.id)
+    if trip_id.isdigit():
+        return (trip.ready_time, 0, int(trip_id), "")
+    return (trip.ready_time, 1, 0, trip_id)
+
+
 class TaxiDispatcher(Dispatcher):
     """Optimize the vehicle routing and the trip-route assignment. This method relies on three other methods:
             1. prepare_input
@@ -545,7 +562,11 @@ class TaxiDispatcher(Dispatcher):
         vehicles = [route.vehicle for route in selected_routes]
         # non-assigned requests
         trips = [leg.trip for leg in selected_next_legs]
-        trips = sorted(trips, key=lambda x: x.ready_time)
+        # Ties on the ready time are broken by trip id: requests released at the same time
+        # reach the dispatcher in an order that varies from run to run (multimodalsim's
+        # event queue does not order simultaneous events), and every solver keeps the
+        # order it receives for ties.
+        trips = sorted(trips, key=trip_order)
         next_leg_by_trip_id = {leg.trip.id: leg for leg in selected_next_legs}
 
         # Uniform entry point across all four algorithms (see architecture finding #1) -- each
